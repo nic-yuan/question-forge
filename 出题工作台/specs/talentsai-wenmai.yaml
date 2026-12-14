@@ -1,0 +1,76 @@
+# 平台交付规格：TalentsAI · 文脉计划（Word/PDF 输出型）
+# 来源：出题技能_SKILL_v2.md 项目A + TalentsAI 官方招募页
+# 状态：v0.1，待用「真实已过审样例题」校准（校准项标 TODO）
+id: talentsai-wenmai
+label: TalentsAI 文脉计划
+reward: "¥400 + ¥50 激励 / 题"
+time_limit_hours: 72
+max_revision: 2
+
+difficulty:
+  # 平台门槛：模型一得分率 ≤35%，模型二得分率 ≤60%
+  model_primary_max: 0.35
+  model_secondary_max: 0.60
+  # 出题目标档（v2 五级框架）：L4-L5
+  target_level: [L4, L5]
+
+delivery:
+  # 四件套，缺一即驳回
+  required:
+    - attachments      # 附件包（xlsx + docx）
+    - prompt           # 给模型的指令
+    - rubric           # 评分标准
+    - reference_answer # 参考答案（.docx）
+  attachment_naming: "^附件\\d+_[\\u4e00-\\u9fa5A-Za-z0-9_]+\\.(xlsx|docx|pdf)$"
+  attachment_types: [xlsx, docx, pdf]
+  answer_format: docx
+
+rubric:
+  # 平台要求「清晰、可执行、能区分能力」——落到可检查的硬约束
+  require_binary_verdict: true      # 每项必须能判 0/1，禁止"较好/一般"
+  require_pass_condition: true      # 每项必须写出通过条件
+  weights_sum_tolerance: 0.001
+  min_items: 6
+  max_items: 20
+
+answer:
+  require_unique: true              # 最终答案必须唯一可验证（数值/唯一选项）
+  require_formula: true             # 数值必须给可复算的公式，不许手算
+  forbid_ai_traces: true            # 参考答案禁 AI 痕迹（平台明文要求）
+
+red_lines:
+  # 命中任一 = 直接驳回，不是扣分
+  - id: fabricated_material
+    desc: 素材伪造/合成（平台要求真实截图或真实化虚构文件）
+  - id: vague_answer
+    desc: 答案是区间、"视情况而定"、多解不排序
+  - id: unverifiable_rubric
+    desc: rubric 含主观词（较好/一般/合理/适当）且无判定条件
+  - id: ai_trace_in_answer
+    desc: 参考答案出现"作为一个AI""以下是""首先，我们需要"等痕迹
+  - id: arithmetic_mismatch
+    desc: 附件内数字不自洽，或与参考答案的计算不一致
+  - id: copied_question
+    desc: 直接改编现有真题（须原创，可参考命题角度）
+
+banned_phrases:
+  # 主观评分词（出现在 rubric 判定条件里即违规）
+  - 较好
+  - 一般
+  - 合理
+  - 适当
+  - 大致
+  - 视情况而定
+  # AI 痕迹（出现在参考答案里即违规）
+  - 作为一个AI
+  - 作为一名AI
+  - 以下是
+  - 首先，我们需要
+  - 希望以上
+  - 综上所述，本文
+
+# TODO（待真样例题校准）：
+#   - rubric 维度名与平台的字段是否一一对应
+#   - 附件命名是否真的要求 附件N_xxx
+#   - 是否要求单独提交"陷阱清单"
+#   - prompt 的字数上限

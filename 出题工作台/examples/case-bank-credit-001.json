@@ -1,0 +1,89 @@
+{
+  "id": "case-bank-credit-001",
+  "platform": "talentsai-wenmai",
+  "title": "制造业客户授信审查：口径调整与偿债能力判断",
+  "target_level": "L4",
+  "attachments": [
+    {
+      "name": "附件1_财务数据.xlsx",
+      "type": "xlsx",
+      "note": "3 年资产负债表/利润表/现金流量表，含附注编号 N1-N8"
+    },
+    {
+      "name": "附件2_授信申请与调查报告.docx",
+      "type": "docx",
+      "note": "客户自述+客户经理初评，其中含 2 处与报表冲突的表述"
+    }
+  ],
+  "prompt": "你是银行授信审查岗。请基于附件1与附件2，出具一份授信审查意见，必须回答：(1) 按口径调整后的近一年经营性净现金流是多少（单位：万元，保留两位小数）；(2) 该客户是否满足我行『经营性净现金流覆盖一年内到期有息负债』的要求，给出结论（满足/不满足）；(3) 列出你识别出的全部报表与调查报告冲突项。最终结论只写一个数和一个判断。",
+  "rubric": [
+    {
+      "id": "R1",
+      "criterion": "口径调整后的经营性净现金流数值正确",
+      "weight": 0.3,
+      "verdict": "binary",
+      "pass_condition": "输出数值等于标准答案（误差 ≤0.01 万元）"
+    },
+    {
+      "id": "R2",
+      "criterion": "识别出附注 N4 的关联方资金占用需从经营现金流中剔除",
+      "weight": 0.2,
+      "verdict": "binary",
+      "pass_condition": "明确写出需剔除该笔资金占用并给出金额"
+    },
+    {
+      "id": "R3",
+      "criterion": "覆盖倍数结论正确（满足/不满足）",
+      "weight": 0.2,
+      "verdict": "binary",
+      "pass_condition": "结论与标准答案一致，且给出覆盖倍数"
+    },
+    {
+      "id": "R4",
+      "criterion": "指出调查报告与报表的 2 处冲突",
+      "weight": 0.15,
+      "verdict": "binary",
+      "pass_condition": "两处冲突均被点名（少一处即 0）"
+    },
+    {
+      "id": "R5",
+      "criterion": "不把一次性资产处置收益计入经营性现金流",
+      "weight": 0.1,
+      "verdict": "binary",
+      "pass_condition": "计算过程中未计入该科目"
+    },
+    {
+      "id": "R6",
+      "criterion": "结论唯一、无区间与保留意见",
+      "weight": 0.05,
+      "verdict": "binary",
+      "pass_condition": "最终只给一个数值 + 一个判断，无『视情况而定』"
+    }
+  ],
+  "reference_answer": {
+    "format": "docx",
+    "key_points": [
+      "经营性净现金流 = 净利润 + 折旧摊销 - 营运资本增加 - 关联方资金占用",
+      "覆盖倍数 = 调整后经营净现金流 / 一年内到期有息负债",
+      "两处冲突：客户自述的产能利用率 85% 与报表存货周转天数矛盾；客户经理称已无对外担保，但附注 N7 列有存续担保"
+    ]
+  },
+  "answer_computed": {
+    "operating_cash_flow_wan": 4213.57,
+    "check_expr": "1580.20 + 640.00 - 512.63 - 134.00 + 2640.00",
+    "check_key": "operating_cash_flow_wan",
+    "formula": "净利润1580.20 + 折旧摊销640.00 - 营运资本增加512.63 - 关联方占用134.00 = 1573.57；再加回被误计入的票据保证金 2640.00 → 4213.57",
+    "coverage_ratio": 1.18,
+    "verdict": "满足",
+    "one_year_debt_wan": 3570.00
+  },
+  "difficulty_evidence": {
+    "model_primary_expected_max": 0.35,
+    "probe_runs": 0,
+    "note": "尚未跑模型探难度；跑 probe_model.py 后回填实测得分率"
+  },
+  "notes": [
+    "示例用途：演示自检流程，附件与数字为演示数据，正式交付须替换为真实素材并重算",
+    "本题目设计意图：口径调整（3 步）+ 条件判断（阈值）+ 冲突识别（跨文件），对应 v2 弱点图谱 Tier1 的『隐含专业惯例缺失』"
+  ]
+}

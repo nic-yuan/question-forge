@@ -1,0 +1,37 @@
+{
+  "id": "case-bad-demo-001",
+  "platform": "talentsai-wenmai",
+  "title": "演示用：一道会被驳回的题",
+  "target_level": "L1",
+  "attachments": [
+    { "name": "财务数据.xlsx", "type": "xlsx", "note": "命名不符合平台规则" },
+    { "name": "说明.txt", "type": "txt", "note": "类型不在白名单" }
+  ],
+  "prompt": "请分析这份财务数据。",
+  "rubric": [
+    {
+      "id": "R1",
+      "criterion": "分析较好",
+      "weight": 0.5,
+      "verdict": "scale",
+      "pass_condition": "分析得较好即可给分"
+    },
+    {
+      "id": "R2",
+      "criterion": "结论合理",
+      "weight": 0.4,
+      "verdict": "binary",
+      "pass_condition": "结论视情况而定，合理即可"
+    }
+  ],
+  "reference_answer": {
+    "format": "docx",
+    "key_points": ["作为一个AI，以下是分析结果", "首先，我们需要查看资产负债表"]
+  },
+  "answer_computed": {
+    "operating_cash_flow_wan": 100.0,
+    "formula": "净利润 100",
+    "check_expr": "50 + 40",
+    "check_key": "operating_cash_flow_wan"
+  }
+}
